@@ -2,50 +2,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ATAS Trading Terminal</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #0b0e14;
-      color: #e5e7eb;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      padding: 18px 24px;
-      background: #151a23;
-      border-bottom: 1px solid #293241;
-      display: flex;
-      justify-content: space-between;
-    }
-    .brand { font-size: 20px; font-weight: bold; }
-    .status { color: #22c55e; }
-    main { padding: 24px; }
-    .panel {
-      background: #151a23;
-      border: 1px solid #293241;
-      border-radius: 8px;
-      padding: 24px;
-      min-height: 400px;
-    }
-    h2 { color: #60a5fa; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeDesk Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d14;color:#dce3ed;font:13px Arial}
+header{height:58px;background:#111824;border-bottom:1px solid #263244;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.logo{font-size:19px;font-weight:bold;letter-spacing:1px;color:#65a9ff}
+.status{color:#36d399}
+nav{display:flex;gap:8px;padding:10px 16px;background:#101722;border-bottom:1px solid #263244;overflow:auto}
+button,select{background:#1b2636;color:#dce3ed;border:1px solid #344256;padding:9px 12px;border-radius:5px;cursor:pointer}
+button.active{background:#24518a;border-color:#478fe2}
+main{padding:12px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px}
+.panel{background:#111824;border:1px solid #263244;border-radius:6px;overflow:hidden}
+.heading{padding:12px;border-bottom:1px solid #263244;font-weight:bold}
+.symbol{padding:13px;border-bottom:1px solid #263244;cursor:pointer}
+.symbol:hover,.symbol.selected{background:#1c2b40}
+.price{color:#36d399;float:right}
+.workspace{min-width:0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;background:#111824;border:1px solid #263244;border-radius:6px;margin-bottom:10px}
+.charts{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.chart{height:340px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.smallchart{height:165px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.metric{background:#111824;border:1px solid #263244;border-radius:6px;padding:12px}
+.metric strong{display:block;font-size:18px;margin-top:7px}
+.green{color:#36d399}.red{color:#fb7185}.muted{color:#8391a5}
+@media(max-width:800px){main{grid-template-columns:1fr}.charts,.bottom{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">TRADEDESK PRO</div>
-    <div class="status">● SYSTEM ONLINE</div>
-  </header>
-  <main>
-    <h2>Order Flow Trading Terminal</h2>
-    <div class="panel">
-      <h3>Market Workspace</h3>
-      <p>Footprint charts, Volume Profile, Delta and CVD.</p>
-      <p>Market data connection: Pending</p>
-      <p>Trading engine: Initializing</p>
-    </div>
-  </main>
+<header>
+<div class="logo">TRADEDESK PRO</div>
+<div class="status">● SIMULATION MODE</div>
+<div class="muted">ORDER FLOW TERMINAL</div>
+</header>
+<nav>
+<button class="active">Charts</button>
+<button>Footprint</button>
+<button>Volume Profile</button>
+<button>Order Flow</button>
+<button>Market Replay</button>
+</nav>
+<main>
+<aside class="panel">
+<div class="heading">MARKET WATCH</div>
+<div class="symbol selected" onclick="selectMarket(this,'NIFTY')">NIFTY <span class="price">24,850</span></div>
+<div class="symbol" onclick="selectMarket(this,'BANKNIFTY')">BANK NIFTY <span class="price">58,200</span></div>
+<div class="symbol" onclick="selectMarket(this,'FINNIFTY')">FIN NIFTY <span class="price">26,100</span></div>
+<div class="heading">MARKET DATA</div>
+<div class="symbol">Market <span class="price">Simulation</span></div>
+<div class="symbol">Feed <span class="price red">Offline</span></div>
+<div class="symbol">Exchange <span class="price">NSE</span></div>
+</aside>
+<section class="workspace">
+<div class="metrics">
+<div class="metric">LAST PRICE<strong id="last">24,850.00</strong></div>
+<div class="metric">DELTA<strong class="green" id="delta">+1,250</strong></div>
+<div class="metric">CUMULATIVE DELTA<strong class="green" id="cvd">+8,450</strong></div>
+<div class="metric">VOLUME<strong id="volume">1.25M</strong></div>
+</div>
+<div class="toolbar">
+<select id="timeframe">
+<option>1 Minute</option><option>3 Minutes</option><option>5 Minutes</option><option>15 Minutes</option>
+</select>
+<button class="active">Candles</button>
+<button>Footprint</button>
+<button>Delta</button>
+<button>Profile</button>
+</div>
+<div class="charts">
+<div class="panel">
+<div class="heading">PRICE CHART <span class="muted"> · Simulated data</span></div>
+<div class="chart"><canvas id="priceChart"></canvas></div>
+</div>
+<div class="panel">
+<div class="heading">VOLUME PROFILE</div>
+<div class="chart"><canvas id="profileChart"></canvas></div>
+</div>
+</div>
+<div class="bottom">
+<div class="panel">
+<div class="heading">FOOTPRINT · BID × ASK</div>
+<div class="smallchart"><canvas id="footprintChart"></canvas></div>
+</div>
+<div class="panel">
+<div class="heading">CUMULATIVE DELTA</div>
+<div class="smallchart"><canvas id="deltaChart"></canvas></div>
+</div>
+</div>
+<div class="panel" style="margin-top:10px;padding:12px">
+<strong>SESSION LEVELS</strong>
+<div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:12px">
+<span>POC <b>24,850</b></span>
+<span>VAH <b class="green">24,920</b></span>
+<span>VAL <b class="red">24,780</b></span>
+<span>VWAP <b>24,835</b></span>
+</div>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let seed=24850;
+let market='NIFTY';
+function selectMarket(el,name){
+ document.querySelectorAll('.symbol').forEach(x=>x.classList.remove('selected'));
+ el.classList.add('selected');market=name;
+ seed=name==='BANKNIFTY'?58200:name==='FINNIFTY'?26100:24850;
+ $('last').textContent=seed.toLocaleString('en-IN')+'.00';
+ drawAll();
+}
+function canvas(id){
+ let c=$(id),r=c.getBoundingClientRect();
+ let w=Math.max(200,r.width),h=Math.max(100,r.height);
+ let d=window.devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;
+ let x=c.getContext('2d');x.scale(d,d);
+ x.clearRect(0,0,w,h);
+ return {x,w,h};
+}
+function grid(x,w,h){
+ x.strokeStyle='#202c3b';x.lineWidth=1;
+ for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,h*i/5);x.lineTo(w,h*i/5);x.stroke()}
+}
+function drawPrice(){
+ let {x,w,h}=canvas('priceChart');grid(x,w,h);
+ let p=seed,values=[];
+ for(let i=0;i<45;i++){p+=(Math.random()-.48)*35;values.push(p)}
+ let min=Math.min(...values)-30,max=Math.max(...values)+30;
+ values.forEach((v,i)=>{
+ let px=20+i*(w-40)/values.length;
+ let py=h-20-(v-min)/(max-min)*(h-40);
+ let old=values[Math.max(0,i-1)];
+ let oy=h-20-(old-min)/(max-min)*(h-40);
+ let up=v>=old;
+ x.strokeStyle=up?'#36d399':'#fb7185';
+ x.fillStyle=up?'#36d399':'#fb7185';
+ x.beginPath();x.moveTo(px,py-10);x.lineTo(px,py+10);x.stroke();
+ x.fillRect(px-3,Math.min(py,oy),6,Math.max(2,Math.abs(py-oy)));
+ });
+ x.fillStyle='#8292a8';x.fillText('SIMULATED PRICE',10,15);
+}
+function drawProfile(){
+ let {x,w,h}=canvas('profileChart');grid(x,w,h);
+ for(let i=0;i<28;i++){
+ let y=15+i*(h-30)/28;
+ let len=(.2+Math.random()*.7)*(w-35);
+ x.fillStyle=i===13?'#f5bb50':'#3275ad';
+ x.fillRect(w-len-10,y, len,7);
+ }
+ x.fillStyle='#f5bb50';x.fillText('POC',8,h/2);
+ x.fillStyle='#8292a8';x.fillText('VAH',8,25);x.fillText('VAL',8,h-15);
+}
+function drawFootprint(){
+ let {x,w,h}=canvas('footprintChart');
+ let cols=6,rows=8,cw=(w-20)/cols,rh=(h-20)/rows;
+ x.font='10px Arial';x.textAlign='center';
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+ let px=10+i*cw,py=10+j*rh;
+ x.fillStyle=(Math.random()>.5)?'#164d3c':'#572b3a';
+ x.fillRect(px+2,py+1,cw-4,rh-2);
+ x.fillStyle='#e3eaf3';
+ x.fillText(Math.floor(100+Math.random()*900),px+cw/2,py+rh/2+3);
+ }
+ x.textAlign='left';
+}
+function drawDelta(){
+ let {x,w,h}=canvas('deltaChart');grid(x,w,h);
+ let p=0,pts=[];
+ for(let i=0;i<50;i++){p+=(Math.random()-.47)*10;pts.push(p)}
+ let min=Math.min(...pts)-5,max=Math.max(...pts)+5;
+ x.strokeStyle='#47a9e8';x.lineWidth=2;x.beginPath();
+ pts.forEach((v,i)=>{
+ let px=5+i*(w-10)/49,py=h-10-(v-min)/(max-min)*(h-20);
+ i?x.lineTo(px,py):x.moveTo(px,py);
+ });x.stroke();
+}
+function drawAll(){drawPrice();drawProfile();drawFootprint();drawDelta()}
+window.addEventListener('resize',drawAll);
+drawAll();
+</script>
 </body>
 </html>
